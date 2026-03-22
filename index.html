@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vegyes feladattípusú teszt</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#dbe3ee;
+      --accent:#2563eb;
+      --accent-dark:#1d4ed8;
+      --good:#15803d;
+      --bad:#b91c1c;
+      --warn:#b45309;
+      --shadow:0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:20px 14px 40px;
+    }
+
+    .hero, .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero{
+      padding:22px 18px;
+      margin-bottom:18px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:1.7rem;
+    }
+
+    .lead{
+      margin:0;
+      color:var(--muted);
+    }
+
+    .note{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:12px;
+      background:#eef4ff;
+      border:1px solid #cfe0ff;
+      font-size:0.96rem;
+    }
+
+    .test-form{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    .card{
+      padding:18px;
+    }
+
+    .q-head{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      margin-bottom:12px;
+    }
+
+    .q-num{
+      min-width:34px;
+      height:34px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      flex-shrink:0;
+    }
+
+    .q-title{
+      margin:0;
+      font-size:1.05rem;
+    }
+
+    .q-type{
+      font-size:0.9rem;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+    }
+
+    label.option{
+      display:block;
+      padding:12px 14px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+      cursor:pointer;
+      transition:0.2s ease;
+    }
+
+    label.option:hover{
+      border-color:#b9c8dd;
+      background:#f9fbff;
+    }
+
+    label.option input{
+      margin-right:10px;
+      transform:translateY(1px);
+    }
+
+    .sentence{
+      margin:0 0 12px;
+      font-weight:600;
+    }
+
+    .inline-options{
+      display:grid;
+      gap:10px;
+    }
+
+    .match-grid{
+      display:grid;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .match-row{
+      display:grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(180px, 1.2fr);
+      gap:10px;
+      align-items:center;
+      padding:10px 0;
+      border-top:1px solid #eef2f7;
+    }
+
+    .match-row:first-child{
+      border-top:none;
+      padding-top:0;
+    }
+
+    .term{
+      font-weight:700;
+    }
+
+    select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:10px;
+      border:1px solid #cbd5e1;
+      background:#fff;
+      font-size:0.97rem;
+    }
+
+    .actions{
+      position:sticky;
+      bottom:0;
+      padding-top:8px;
+    }
+
+    .action-bar{
+      background:rgba(244,247,251,0.92);
+      backdrop-filter:blur(6px);
+      border-top:1px solid #d7deea;
+      padding:14px 0 4px;
+    }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:14px 18px;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .primary{
+      background:var(--accent);
+      color:#fff;
+      width:100%;
+    }
+
+    .primary:hover{
+      background:var(--accent-dark);
+    }
+
+    .secondary{
+      background:#eef2ff;
+      color:#1e3a8a;
+    }
+
+    .danger-text{ color:var(--bad); font-weight:700; }
+    .good-text{ color:var(--good); font-weight:700; }
+    .warn-text{ color:var(--warn); font-weight:700; }
+
+    .results{
+      margin-top:18px;
+      display:none;
+      gap:16px;
+      flex-direction:column;
+    }
+
+    .summary{
+      display:grid;
+      gap:10px;
+    }
+
+    .summary-box{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px;
+    }
+
+    .result-item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      background:#fff;
+    }
+
+    .result-item h3{
+      margin:0 0 10px;
+      font-size:1rem;
+    }
+
+    .result-line{
+      margin:6px 0;
+    }
+
+    .result-ok{
+      color:var(--good);
+      font-weight:700;
+    }
+
+    .result-bad{
+      color:var(--bad);
+      font-weight:700;
+    }
+
+    .gate{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,0.72);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:9999;
+    }
+
+    .gate-box{
+      width:min(520px, 100%);
+      background:#fff;
+      border-radius:18px;
+      padding:24px 18px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.22);
+      border:1px solid #dbe3ee;
+    }
+
+    .gate-box h2{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:1.4rem;
+    }
+
+    .gate-box p{
+      margin:0 0 14px;
+    }
+
+    .pin-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .pin-row input{
+      flex:1 1 220px;
+      min-width:180px;
+      padding:13px 12px;
+      border-radius:12px;
+      border:1px solid #cbd5e1;
+      font-size:1rem;
+    }
+
+    .small{
+      font-size:0.92rem;
+      color:var(--muted);
+      margin-top:10px;
+    }
+
+    .locked-banner{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:12px;
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+      font-weight:700;
+    }
+
+    @media (max-width: 640px){
+      h1{font-size:1.35rem}
+      .card{padding:14px}
+      .match-row{
+        grid-template-columns:1fr;
+      }
+      .q-title{
+        font-size:1rem;
+      }
+      .q-num{
+        min-width:30px;
+        height:30px;
+        font-size:0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Vegyes feladattípusú teszt</h1>
+      <p class="lead">20 kérdés a feltöltött tananyagok alapján.</p>
+      <div class="note">
+        Figyelem: ha a teszt futása közben elhagyod az oldalt, másik alkalmazásra váltasz, vagy a böngésző háttérbe kerül, a teszt érvénytelenné válik.
+      </div>
+      <div id="statusBanner" class="locked-banner" style="display:none;"></div>
+    </section>
+
+    <form id="testForm" class="test-form"></form>
+
+    <div class="actions action-bar">
+      <button id="submitBtn" class="primary" type="button">Értékelés</button>
+    </div>
+
+    <section id="results" class="results"></section>
+  </div>
+
+  <div id="gate" class="gate">
+    <div class="gate-box">
+      <h2 id="gateTitle">Hozzáférés korlátozva</h2>
+      <p id="gateMessage"></p>
+      <div class="pin-row">
+        <input type="password" id="pinInput" placeholder="Tanári PIN-kód" inputmode="numeric" />
+        <button id="unlockBtn" class="secondary" type="button">Feloldás</button>
+      </div>
+      <div id="pinError" class="small danger-text" style="display:none;">Hibás PIN-kód.</div>
+      <div class="small">A feloldás után a teszt ugyanebben a böngészőben újra megnyitható.</div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '2023';
+
+    const STORAGE_KEY = 'teszt_beszed_tanak_state_v1';
+
+    const testData = [
+      {
+        id: 1,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Melyik leírás illik legjobban a hadarásra?',
+        options: [
+          'Görcsös hangindítás és gyakori hangismétlés.',
+          'Túl gyors, kihagyásos és rendezetlen beszéd.',
+          'Tartós rekedtséggel járó hangszínzavar.',
+          'Későn induló, de szabályos beszédfejlődés.'
+        ],
+        answer: 1
+      },
+      {
+        id: 2,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Melyik példa tartozik a hangadás zavarai közé?',
+        options: [
+          'Diszfónia vagy rekedtség.',
+          'Diszfázia vagy szóelőhívási zavar.',
+          'Dadogás vagy hadarás.',
+          'Pöszeség vagy orrhangzósság.'
+        ],
+        answer: 0
+      },
+      {
+        id: 3,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Mi jellemző a megkésett beszédfejlődésre?',
+        options: [
+          'A fejlődés időben eltolódik, de menete és sorrendje szabályos marad.',
+          'A beszédhangok kiejtése ép, de a hangszín mindig rekedt marad.',
+          'A nyelvi rendszer sérülése miatt a fejlődés eleve szabálytalan.',
+          'A probléma kizárólag idegen nyelvi helyzetben jelenik meg.'
+        ],
+        answer: 0
+      },
+      {
+        id: 4,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Melyik állítás írja le legpontosabban a fejlődési diszfáziát?',
+        options: [
+          'Csak az artikulációt érinti, a nyelvi rendszer szerveződése ép marad.',
+          'A mondatszerkesztés, a szóhasználat és a nyelvi szabályok is sérülhetnek.',
+          'Főként átmeneti rekedtséget jelent, amely pihenéssel megszűnik.',
+          'Csak a beszédtempó kóros felgyorsulásában mutatkozik meg.'
+        ],
+        answer: 1
+      },
+      {
+        id: 5,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Mit emel ki a tananyag az iskolai teljesítménnyel kapcsolatban?',
+        options: [
+          'A gyenge teljesítmény általában az alacsony intelligencia jele.',
+          'A nyelvi akadályozottság mellett a tantárgyi eredmény megtévesztő lehet.',
+          'A szóbeli felelet minden esetben könnyebb, mint az írásbeli számonkérés.',
+          'Az idegen nyelv tanulása független az anyanyelvi rendszer biztonságától.'
+        ],
+        answer: 1
+      },
+      {
+        id: 6,
+        type: 'single',
+        typeLabel: 'Egyszerű feleletválasztás',
+        question: 'Mi szerepel a TANAK tananyagban a tanulásban akadályozott tanulókról?',
+        options: [
+          'Speciális tantervvel tanulnak, és az írás, olvasás, egyszerű számolás elsajátítása sikeres lehet.',
+          'Kizárólag felsőoktatási tananyaggal fejleszthetők eredményesen.',
+          'Csak szóbeli feladatokban lehetnek eredményesek, írásban nem.',
+          'A tantervi alkalmazkodás helyett minden esetben azonos követelmény ajánlott.'
+        ],
+        answer: 0
+      },
+      {
+        id: 7,
+        type: 'error',
+        typeLabel: 'Hibakereső egyszerű feleletválasztás',
+        question: 'Melyik állítás helytelen a beszédértés / beszédészlelés zavarával kapcsolatban?',
+        options: [
+          'Nehézséget okozhat a több lépésből álló utasítások követése.',
+          'Előfordulhat, hogy a tanuló csak a hallott mondat utolsó szavára reagál.',
+          'A probléma mellett a hallott beszéd feldolgozása és értelmezése teljesen zavartalan.',
+          'Gyakori lehet a visszakérdezés, például a „Mi?” vagy a „Tessék?” használata.'
+        ],
+        answer: 2
+      },
+      {
+        id: 8,
+        type: 'error',
+        typeLabel: 'Hibakereső egyszerű feleletválasztás',
+        question: 'Melyik állítás helytelen a nyelvi, szerkezeti zavarokról?',
+        options: [
+          'Nem pusztán időbeli késésről van szó, hanem a fejlődés menete is szabálytalan lehet.',
+          'A beszédmegértés, a mondatszerkesztés és a szókincs is érintett lehet.',
+          'A terápia rövid, és rendszerint maradványtünet nélkül lezárul néhány hét alatt.',
+          'Társulhat hozzá figyelmi, emlékezeti vagy mozgáskoordinációs nehézség is.'
+        ],
+        answer: 2
+      },
+      {
+        id: 9,
+        type: 'error',
+        typeLabel: 'Hibakereső egyszerű feleletválasztás',
+        question: 'Melyik állítás helytelen az iskolai kihívásokról?',
+        options: [
+          'Az idegen nyelv tanulása nehezebb lehet, ha az anyanyelvi rendszer bizonytalan.',
+          'A szóbeli felelet stresszhelyzetként különösen megterhelő lehet.',
+          'A fogalmazás, a szövegértés és a helyesírás is problématerület lehet.',
+          'A beszédfogyatékosság kizárólag a testnevelés tantárgyban okoz nehézséget.'
+        ],
+        answer: 3
+      },
+      {
+        id: 10,
+        type: 'error',
+        typeLabel: 'Hibakereső egyszerű feleletválasztás',
+        question: 'Melyik állítás helytelen az SNI-státuszhoz kapcsolódó kedvezményekről?',
+        options: [
+          'Lehetséges részleges vagy teljes mentesítés például a helyesírás értékelése alól.',
+          'Adhatók értékelési könnyítések, például több idő vagy segédeszköz.',
+          'A speciális ellátás része lehet az intenzív logopédiai fejlesztés.',
+          'SNI esetén semmilyen egyéni alkalmazkodás nem indokolt a számonkérés során.'
+        ],
+        answer: 3
+      },
+      {
+        id: 11,
+        type: 'error',
+        typeLabel: 'Hibakereső egyszerű feleletválasztás',
+        question: 'Melyik állítás helytelen a pedagógus és a szülő támogató szerepéről?',
+        options: [
+          'Érdemes megvárni, amíg a tanuló befejezi a mondatát, és nem tanácsos félbeszakítani.',
+          'A csúfolódás megelőzését segítheti az osztálytársak érzékenyítése.',
+          'A folyamatos javítgatás csökkentheti a gátlásosságot, ezért minden hibát azonnal meg kell szakítani.',
+          'A megerősítő visszacsatolásban a helyes modell visszamondása hasznosabb lehet, mint az állandó korrigálás.'
+        ],
+        answer: 2
+      },
+      {
+        id: 12,
+        type: 'fill',
+        typeLabel: 'Mondatkiegészítés',
+        sentence: 'A hangok és szótagok sorrendjének rögzítéséért a ______ észlelés felel.',
+        options: ['lexikai', 'szeriális', 'vizuális', 'emocionális'],
+        answer: 1
+      },
+      {
+        id: 13,
+        type: 'fill',
+        typeLabel: 'Mondatkiegészítés',
+        sentence: 'A hallott információ átmeneti tárolásában szerepet játszó rövid távú emlékezeti rendszer a fonológiai ______.',
+        options: ['mező', 'séma', 'hurok', 'átalakító'],
+        answer: 2
+      },
+      {
+        id: 14,
+        type: 'fill',
+        typeLabel: 'Mondatkiegészítés',
+        sentence: 'A beszédfogyatékos gyermek a köznevelésben ______ tanulónak minősülhet.',
+        options: ['kiemelt', 'halmozott', 'SNI', 'BTMN'],
+        answer: 2
+      },
+      {
+        id: 15,
+        type: 'fill',
+        typeLabel: 'Mondatkiegészítés',
+        sentence: 'A tananyag szerint ne várjunk arra, hogy a gyermek majd ______ a beszédproblémát.',
+        options: ['elfelejti', 'kinövi', 'megérti', 'lemásolja'],
+        answer: 1
+      },
+      {
+        id: 16,
+        type: 'fill',
+        typeLabel: 'Mondatkiegészítés',
+        sentence: 'A tanulásban akadályozott tanulók a tananyag szerint ______ tantervvel tanulnak.',
+        options: ['egységes', 'változatlan', 'speciális', 'digitális'],
+        answer: 2
+      },
+      {
+        id: 17,
+        type: 'match',
+        typeLabel: 'Fogalom párosítása meghatározással',
+        question: 'Párosítsd a fogalmat a hozzá illő meghatározással.',
+        terms: [
+          'Dadogás',
+          'Hadarás',
+          'Diszfónia',
+          'Diszfázia'
+        ],
+        definitions: [
+          'Görcsös megakadásokkal és hangismétlésekkel járó beszédzavar.',
+          'Túl gyors, kihagyásos, rendezetlen beszéd.',
+          'A hangszín, hangerő vagy hangmagasság rendellenessége, például rekedtség.',
+          'A nyelvi rendszer mélyebb sérülése, amely a mondatszerkesztést és szóhasználatot is érintheti.'
+        ],
+        answers: [0,1,2,3]
+      },
+      {
+        id: 18,
+        type: 'match',
+        typeLabel: 'Fogalom párosítása meghatározással',
+        question: 'Párosítsd a fogalmat a megfelelő leírással.',
+        terms: [
+          'Akusztikai-fonetikai dekódolás',
+          'Lexikai hozzáférés',
+          'Szintaktikai elemzés',
+          'Beszédészlelési zavar következménye'
+        ],
+        definitions: [
+          'A hallott hangsor és a mentális szótár közötti kapcsolat akadozik.',
+          'Az agy nem tudja valós időben elemezni a nyelvtani szerkezeteket.',
+          'A beszédhangok gyors és pontos elkülönítése nehézzé válik.',
+          'Az összetett mondatok és bonyolult utasítások könnyen „elvesznek”.'
+        ],
+        answers: [2,0,1,3]
+      },
+      {
+        id: 19,
+        type: 'match',
+        typeLabel: 'Fogalom párosítása meghatározással',
+        question: 'Párosítsd a fogalmat a megfelelő tartalommal.',
+        terms: [
+          'Részleges vagy teljes mentesítés',
+          'Értékelési könnyítés',
+          'Speciális ellátás',
+          'Korai felismerés'
+        ],
+        definitions: [
+          'Például több idő vagy segédeszköz biztosítása a számonkérés során.',
+          'Például intenzív logopédiai fejlesztés vagy kisebb létszámú csoport.',
+          'Például a helyesírás vagy idegen nyelv értékelése alóli felmentés.',
+          'Már 2,5–3 éves korban indokolt lehet logopédus felkeresése.'
+        ],
+        answers: [2,0,1,3]
+      },
+      {
+        id: 20,
+        type: 'match',
+        typeLabel: 'Fogalom párosítása meghatározással',
+        question: 'Párosítsd a fogalmat a hozzá illő pedagógiai vagy családi gyakorlattal.',
+        terms: [
+          'Türelem',
+          'Érzékenyítés',
+          'Megerősítő visszacsatolás',
+          'Tartalom a forma felett'
+        ],
+        definitions: [
+          'A javítás helyett a helyes mondat visszamondása mint modell.',
+          'Az osztálytársak tájékoztatása a csúfolódás megelőzésére.',
+          'Azt figyeljük elsődlegesen, mit szeretne közölni a gyermek.',
+          'Megvárjuk, amíg a tanuló befejezi a mondatot.'
+        ],
+        answers: [3,1,0,2]
+      }
+    ];
+
+    const form = document.getElementById('testForm');
+    const results = document.getElementById('results');
+    const submitBtn = document.getElementById('submitBtn');
+    const gate = document.getElementById('gate');
+    const gateTitle = document.getElementById('gateTitle');
+    const gateMessage = document.getElementById('gateMessage');
+    const pinInput = document.getElementById('pinInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const pinError = document.getElementById('pinError');
+    const statusBanner = document.getElementById('statusBanner');
+
+    function getState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { status: 'active' };
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return { status: 'active' };
+      }
+    }
+
+    function setState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetState() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function renderTest() {
+      form.innerHTML = '';
+      testData.forEach((q, index) => {
+        const card = document.createElement('section');
+        card.className = 'card';
+
+        let content = `
+          <div class="q-head">
+            <div class="q-num">${index + 1}</div>
+            <div>
+              <h2 class="q-title">${escapeHtml(q.question || q.sentence || 'Feladat')}</h2>
+              <div class="q-type">${escapeHtml(q.typeLabel)}</div>
+            </div>
+          </div>
+        `;
+
+        if (q.type === 'single' || q.type === 'error') {
+          content += `<div class="options">`;
+          q.options.forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            content += `
+              <label class="option">
+                <input type="radio" name="q_${q.id}" value="${i}">
+                <strong>${letter}.</strong> ${escapeHtml(opt)}
+              </label>
+            `;
+          });
+          content += `</div>`;
+        }
+
+        if (q.type === 'fill') {
+          content = `
+            <div class="q-head">
+              <div class="q-num">${index + 1}</div>
+              <div>
+                <h2 class="q-title">Egészítsd ki a mondatot.</h2>
+                <div class="q-type">${escapeHtml(q.typeLabel)}</div>
+              </div>
+            </div>
+            <p class="sentence">${escapeHtml(q.sentence)}</p>
+            <div class="inline-options">
+          `;
+          q.options.forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            content += `
+              <label class="option">
+                <input type="radio" name="q_${q.id}" value="${i}">
+                <strong>${letter}.</strong> ${escapeHtml(opt)}
+              </label>
+            `;
+          });
+          content += `</div>`;
+        }
+
+        if (q.type === 'match') {
+          content += `<div class="match-grid">`;
+          q.terms.forEach((term, i) => {
+            content += `
+              <div class="match-row">
+                <div class="term">${escapeHtml(term)}</div>
+                <div>
+                  <select name="q_${q.id}_term_${i}">
+                    <option value="">Válassz meghatározást...</option>
+                    ${q.definitions.map((def, di) => `<option value="${di}">${escapeHtml(def)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            `;
+          });
+          content += `</div>`;
+        }
+
+        card.innerHTML = content;
+        form.appendChild(card);
+      });
+    }
+
+    function getLetter(index) {
+      return String.fromCharCode(65 + index);
+    }
+
+    function getSingleOrFillUserAnswer(q) {
+      const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+      if (!checked) return null;
+      return Number(checked.value);
+    }
+
+    function getMatchUserAnswer(q) {
+      return q.terms.map((_, i) => {
+        const sel = document.querySelector(`select[name="q_${q.id}_term_${i}"]`);
+        return sel && sel.value !== '' ? Number(sel.value) : null;
+      });
+    }
+
+    function scoreTest() {
+      let correct = 0;
+      const detailed = [];
+
+      testData.forEach((q, index) => {
+        if (q.type === 'single' || q.type === 'error' || q.type === 'fill') {
+          const user = getSingleOrFillUserAnswer(q);
+          const isCorrect = user === q.answer;
+          if (isCorrect) correct++;
+
+          detailed.push({
+            number: index + 1,
+            question: q.question || q.sentence,
+            typeLabel: q.typeLabel,
+            userAnswer: user === null ? 'Nincs válasz' : `${getLetter(user)}. ${q.options[user]}`,
+            correctAnswer: `${getLetter(q.answer)}. ${q.options[q.answer]}`,
+            isCorrect
+          });
+        }
+
+        if (q.type === 'match') {
+          const user = getMatchUserAnswer(q);
+          const isComplete = user.every(v => v !== null);
+          const isCorrect = isComplete && user.every((v, i) => v === q.answers[i]);
+          if (isCorrect) correct++;
+
+          const userText = q.terms.map((term, i) => {
+            if (user[i] === null) return `${term} → nincs válasz`;
+            return `${term} → ${q.definitions[user[i]]}`;
+          }).join('<br>');
+
+          const correctText = q.terms.map((term, i) => {
+            return `${term} → ${q.definitions[q.answers[i]]}`;
+          }).join('<br>');
+
+          detailed.push({
+            number: index + 1,
+            question: q.question,
+            typeLabel: q.typeLabel,
+            userAnswer: userText,
+            correctAnswer: correctText,
+            isCorrect
+          });
+        }
+      });
+
+      return { correct, total: testData.length, detailed };
+    }
+
+    function getGrade(percent) {
+      if (percent <= 39) return '1 (elégtelen)';
+      if (percent <= 49) return '2 (elégséges)';
+      if (percent <= 59) return '3 (közepes)';
+      if (percent <= 79) return '4 (jó)';
+      return '5 (jeles)';
+    }
+
+    function renderResults(data) {
+      const percent = Math.round((data.correct / data.total) * 100);
+      const grade = getGrade(percent);
+
+      results.innerHTML = `
+        <section class="card summary">
+          <div class="summary-box"><strong>Helyes válaszok száma:</strong> ${data.correct} / ${data.total}</div>
+          <div class="summary-box"><strong>Százalékos eredmény:</strong> ${percent}%</div>
+          <div class="summary-box"><strong>Érdemjegy:</strong> ${grade}</div>
+        </section>
+        ${data.detailed.map(item => `
+          <section class="result-item">
+            <h3>${item.number}. feladat — ${escapeHtml(item.typeLabel)}</h3>
+            <div class="result-line"><strong>Feladat:</strong> ${escapeHtml(item.question)}</div>
+            <div class="result-line"><strong>Saját válasz:</strong><br>${item.userAnswer}</div>
+            <div class="result-line"><strong>Helyes válasz:</strong><br>${item.correctAnswer}</div>
+            <div class="result-line">
+              <strong>Minősítés:</strong>
+              <span class="${item.isCorrect ? 'result-ok' : 'result-bad'}">${item.isCorrect ? 'Helyes' : 'Helytelen'}</span>
+            </div>
+          </section>
+        `).join('')}
+      `;
+      results.style.display = 'flex';
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function disableForm() {
+      form.querySelectorAll('input, select, button').forEach(el => el.disabled = true);
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Lezárva';
+    }
+
+    function enableForm() {
+      form.querySelectorAll('input, select, button').forEach(el => el.disabled = false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Értékelés';
+    }
+
+    function showGate(mode) {
+      gate.style.display = 'flex';
+      pinInput.value = '';
+      pinError.style.display = 'none';
+
+      if (mode === 'invalid') {
+        gateTitle.textContent = 'Sajnálom, a teszted érvénytelen lett! :(';
+        gateMessage.textContent = 'A teszt ezen az eszközön és ebben a böngészőben csak tanári PIN-kóddal nyitható meg újra.';
+        statusBanner.style.display = 'block';
+        statusBanner.textContent = 'Sajnálom, a teszted érvénytelen lett! :(';
+      } else if (mode === 'locked') {
+        gateTitle.textContent = 'Lezárt teszt.';
+        gateMessage.textContent = 'Az értékelés megtörtént. A teszt csak tanári PIN-kóddal oldható fel.';
+        statusBanner.style.display = 'block';
+        statusBanner.textContent = 'Lezárt teszt.';
+      }
+    }
+
+    function hideGate() {
+      gate.style.display = 'none';
+      statusBanner.style.display = 'none';
+      statusBanner.textContent = '';
+    }
+
+    function invalidateTest() {
+      const state = getState();
+      if (state.status !== 'active') return;
+      setState({ status: 'invalid', at: new Date().toISOString() });
+      disableForm();
+      showGate('invalid');
+    }
+
+    function lockAfterEvaluation() {
+      setState({ status: 'locked', at: new Date().toISOString() });
+      disableForm();
+      showGate('locked');
+    }
+
+    function applySavedState() {
+      const state = getState();
+
+      if (state.status === 'invalid') {
+        disableForm();
+        showGate('invalid');
+        return;
+      }
+
+      if (state.status === 'locked') {
+        disableForm();
+        showGate('locked');
+        return;
+      }
+
+      hideGate();
+      enableForm();
+    }
+
+    unlockBtn.addEventListener('click', () => {
+      if (pinInput.value === ADMIN_PIN) {
+        resetState();
+        hideGate();
+        results.style.display = 'none';
+        form.reset();
+        enableForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        pinError.style.display = 'block';
+      }
+    });
+
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        unlockBtn.click();
+      }
+    });
+
+    submitBtn.addEventListener('click', () => {
+      const state = getState();
+      if (state.status !== 'active') {
+        applySavedState();
+        return;
+      }
+
+      const resultData = scoreTest();
+      renderResults(resultData);
+      lockAfterEvaluation();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      const state = getState();
+      if (state.status === 'active' && document.hidden) {
+        invalidateTest();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      const state = getState();
+      if (state.status === 'active') {
+        invalidateTest();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      const state = getState();
+      if (state.status === 'active') {
+        invalidateTest();
+      }
+    });
+
+    renderTest();
+    applySavedState();
+  </script>
+</body>
+</html>
